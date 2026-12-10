@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KLAPS! – Filmowy Symulator</title>
+    <style>
+        /* --- ZMIENNE CSS (TRYB CIEMNY/JASNY) --- */
+        :root {
+            --bg: #0f0f0f;
+            --surface: #1e1e1e;
+            --text: #f0f0f0;
+            --accent: #e50914; /* Czerwony jak Netflix */
+            --accent-hover: #b20710;
+            --border: #333;
+            --shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        body.light {
+            --bg: #f5f5f5;
+            --surface: #ffffff;
+            --text: #1a1a1a;
+            --border: #ddd;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
+            line-height: 1.6;
+        }
+
+        /* --- NAWIGACJA --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--accent); }
+        .controls { display: flex; gap: 0.5rem; }
+        button {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        button:hover { background: var(--accent-hover); }
+        .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--border); }
+
+        /* --- UKŁAD --- */
+        .container { display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1rem; }
+        @media (min-width: 768px) { .container { grid-template-columns: 300px 1fr; } }
+
+        /* --- MENU BOCZNE --- */
+        nav ul { list-style: none; }
+        nav li { margin-bottom: 0.5rem; }
+        nav a {
+            display: block;
+            padding: 0.8rem;
+            background: var(--surface);
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        nav a:hover, nav a.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        /* --- KARTY --- */
+        .card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+            border: 1px solid var(--border);
+        }
+        .card h2 { margin-bottom: 1rem; color: var(--accent); }
+        .card h3 { margin: 1rem 0 0.5rem; }
+
+        /* --- SYMULATOR --- */
+        .stats { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .stat { background: var(--bg); padding: 0.5rem 1rem; border-radius: 4px; border: 1px solid var(--border); }
+
+        /* --- QUIZ --- */
+        .quiz-option {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin-bottom: 0.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .quiz-option:hover { background: var(--border); }
+
+        /* --- LINKI --- */
+        .link-list { list-style: none; }
+        .link-list li { margin-bottom: 0.5rem; }
+        .link-list a { color: var(--accent); text-decoration: none; }
+        .link-list a:hover { text-decoration: underline; }
+
+        /* --- STOPKA --- */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            font-size: 0.9rem;
+            color: #888;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+        footer a { color: var(--accent); }
+
+        /* --- ANIMACJE --- */
+        .fade-in { animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">🎬 KLAPS!</div>
+    <div class="controls">
+        <button id="themeToggle" class="btn-secondary" title="Zmień motyw">🌓</button>
+        <button id="musicToggle" class="btn-secondary" title="Muzyka">🔇</button>
+        <button id="soundToggle" class="btn-secondary" title="Efekty">🔕</button>
+    </div>
+</header>
+
+<div class="container">
+    <nav>
+        <ul>
+            <li><a href="#" data-section="simulator" class="active">🎥 Symulator</a></li>
+            <li><a href="#" data-section="quiz">🧠 Quiz</a></li>
+            <li><a href="#" data-section="festivals">🏆 Festiwale</a></li>
+            <li><a href="#" data-section="streaming">📺 Streaming</a></li>
+            <li><a href="#" data-section="education">📚 Edukacja</a></li>
+            <li><a href="#" data-section="premieres">🎟️ Premiery</a></li>
+            <li><a href="#" data-section="community">💬 Społeczność</a></li>
+            <li><a href="#" data-section="trivia">💡 Ciekawostki</a></li>
+        </ul>
+    </nav>
+
+    <main id="content">
+        <!-- SYMULATOR -->
+        <section id="simulator" class="fade-in">
+            <div class="card">
+                <h2>Symulator Produkcji Filmowej</h2>
+                <div class="stats">
+                    <div class="stat">Budżet: <strong id="budget">5 000 000</strong> zł</div>
+                    <div class="stat">Etap: <strong id="stage">Preprodukcja</strong></div>
+                </div>
+                <p id="simMessage">Wybierz gatunek, aby rozpocząć produkcję.</p>
+                <div id="simActions">
+                    <button onclick="startProduction('thriller')">Thriller (1 mln)</button>
+                    <button onclick="startProduction('komedia')">Komedia (0.8 mln)</button>
+                    <button onclick="startProduction('dramat')">Dramat (1.2 mln)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ -->
+        <section id="quiz" class="fade-in" style="display:none;">
+            <div class="card">
+                <h2>Quiz Filmowy</h2>
+                <p id="quizQuestion">Ładowanie pytania...</p>
+                <div id="quizOptions"></div>
+                <p id="quizFeedback"></p>
+            </div>
+        </section>
+
+        <!-- FESTIWALE -->
+        <section id="festivals" class="fade-in" style="display:none;">
+            <div class="card">
+                <h2>Festiwale i Nagrody</h2>
+                <h3>🇵🇱 Polska</h3>
+                <ul class="link-list">
+                    <li><a href="https://festiwalgdynia.pl" target="_blank">51. FPFF w Gdyni (2026) – Złote Lwy dla „Przez ścianę”</a></li>
+                    <li><a href="https://mcps.com.pl" target="_blank">BNP Paribas Warsaw SerialCon 2026</a></li>
+                    <li><a href="https://pisf.pl" target="_blank">Polski Instytut Sztuki Filmowej (PISF)</a></li>
+                </ul>
+                <h3>🌍 Świat</h3>
+                <ul class="link-list">
+                    <li><a href="https://www.oscars.org" target="_blank">Oscary 2026 – „One Battle After Another”</a></li>
+                    <li><a href="https://www.goldenglobes.com" target="_blank">Złote Globy 2026</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- STREAMING -->
+        <section id="streaming" class="fade-in" style="display:none;">
+            <div class="card">
+                <h2>Platformy Streamingowe (2026)</h2>
+                <ul class="link-list">
+                    <li><strong>Netflix</strong> – Standard: ~55 zł, Premium: ~75 zł <a href="https://geekweek.interia.pl" target="_blank">(źródło)</a></li>
+                    <li><strong>Disney+</strong> – Standard: 34,99 zł, Premium: 59,99 zł <a href="https://www.tabletowo.pl" target="_blank">(źródło)</a></li>
+                    <li><strong>HBO Max</strong> – trzy plany, podstawowy z reklamami <a href="https://www.picodi.com" target="_blank">(źródło)</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- EDUKACJA -->
+        <section id="education" class="fade-in" style="display:none;">
+            <div class="card">
+                <h2>Materiały Edukacyjne i Dofinansowania</h2>
+                <ul class="link-list">
+                    <li><a href="https://filmoteka.ceo.org.pl" target="_blank">Filmoteka Szkolna (PISF)</a></li>
+                    <li><a href="https://akademiapolskiegofilmu.pl" target="_blank">Akademia Polskiego Filmu (wykłady)</a></li>
+                    <li><a href="https://pisf.pl/programy-operacyjne" target="_blank">Programy Operacyjne PISF 2026 (alokacja 173,45 mln zł)</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- PREMIERY -->
+        <section id="premieres" class="fade-in" style="display:none;">
+            <div class="card">
+                <h2>Premiery Kinowe 2026</h2>
+                <ul class="link-list">
+                    <li>„Wielka Warszawska” – reż. Bartłomiej Ignaciuk</li>
+                    <li>„Lalka” – reż. Maciej Kawulski (30.09.2026)</li>
+                    <li>„Niebo nad Normandią” (11.09.2026)</li>
+                </ul>
+                <p>Rankingi: <a href="https://www.filmweb.pl" target="_blank">Filmweb – Must Watch 2026</a></p>
+            </div>
+        </section>
+
+        <!-- SPOŁECZNOŚĆ -->
+        <section id="community" class="fade-in" style="display:none;">
+            <div class="card">
+                <h2>Fora i Grupy Dyskusyjne</h2>
+                <ul class="link-list">
+                    <li><a href="https://forum.filmozercy.com" target="_blank">Filmozercy.com – forum filmowe</a></li>
+                    <li><a href="https://forumkmf.pl" target="_blank">Forum KMF</a></li>
+                    <li><a href="https://disboard.org" target="_blank">Serwery Discord (tag: filmy)</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- CIEKAWOSTKI -->
+        <section id="trivia" class="fade-in" style="display:none;">
+            <div class="card">
+                <h2>Ciekawostki z Planu</h2>
+                <ul class="link-list">
+                    <li>W serialu „The Beauty” (2026) użyto tysięcy litrów sztucznej krwi i nowoczesnych protez[reference:15].</li>
+                    <li>Zdjęcia do „Carrie” (2026) trwały od czerwca do października 2025 r. na planie zwanym „Namiotem Dextera”[reference:16].</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+</div>
+
+<footer>
+    <p>© 2026 KLAPS! – Projekt edukacyjno-rozrywkowy.</p>
+    <p>Autor koncepcji i implementacji: <a href="https://linktr.ee/kitadamian" target="_blank">Damian Kita</a></p>
+    <p>Wszystkie dane merytoryczne oparte na oficjalnych źródłach (PISF, festiwale, raporty streamingowe).</p>
+</footer>
+
+<!-- Audio (przykładowe pliki – należy podmienić na własne) -->
+<audio id="bgMusic" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+<audio id="sfxClick">
+    <source src="https://www.soundjay.com/buttons/button-16.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    // --- NAWIGACJA ---
+    const sections = document.querySelectorAll('main section');
+    const navLinks = document.querySelectorAll('nav a');
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const target = link.dataset.section;
+            sections.forEach(s => s.style.display = 'none');
+            document.getElementById(target).style.display = 'block';
+            navLinks.forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+            playSfx();
+        });
+    });
+
+    // --- TRYB CIEMNY ---
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('light');
+        playSfx();
+    });
+
+    // --- AUDIO ---
+    const bgMusic = document.getElementById('bgMusic');
+    const musicToggle = document.getElementById('musicToggle');
+    let musicPlaying = false;
+
+    musicToggle.addEventListener('click', () => {
+        if (musicPlaying) {
+            bgMusic.pause();
+            musicToggle.textContent = '🔇';
+        } else {
+            bgMusic.volume = 0.3;
+            bgMusic.play();
+            musicToggle.textContent = '🔊';
+        }
+        musicPlaying = !musicPlaying;
+    });
+
+    const sfxClick = document.getElementById('sfxClick');
+    let soundEnabled = true;
+    const soundToggle = document.getElementById('soundToggle');
+    soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggle.textContent = soundEnabled ? '🔕' : '🔔';
+    });
+
+    function playSfx() {
+        if (soundEnabled) {
+            sfxClick.currentTime = 0;
+            sfxClick.play().catch(e => console.log('Audio play failed:', e));
+        }
+    }
+
+    // --- SYMULATOR (prosty) ---
+    let budget = 5000000;
+    const budgetEl = document.getElementById('budget');
+    const stageEl = document.getElementById('stage');
+    const simMessage = document.getElementById('simMessage');
+    const simActions = document.getElementById('simActions');
+
+    function startProduction(genre) {
+        const costs = { thriller: 1000000, komedia: 800000, dramat: 1200000 };
+        if (budget < costs[genre]) {
+            simMessage.textContent = 'Brak wystarczających środków!';
+            return;
+        }
+        budget -= costs[genre];
+        budgetEl.textContent = budget.toLocaleString('pl-PL');
+        stageEl.textContent = 'Zdjęcia';
+        simMessage.textContent = `Rozpoczęto produkcję: ${genre}. Trwają zdjęcia...`;
+        simActions.innerHTML = '<button onclick="finishProduction()">Zakończ produkcję</button>';
+        playSfx();
+    }
+
+    function finishProduction() {
+        const revenue = Math.floor(Math.random() * 3000000) + 500000;
+        budget += revenue;
+        budgetEl.textContent = budget.toLocaleString('pl-PL');
+        stageEl.textContent = 'Zakończono';
+        simMessage.textContent = `Produkcja zakończona! Przychód: ${revenue.toLocaleString('pl-PL')} zł.`;
+        simActions.innerHTML = '<button onclick="resetSim()">Nowa produkcja</button>';
+        playSfx();
+    }
+
+    function resetSim() {
+        budget = 5000000;
+        budgetEl.textContent = budget.toLocaleString('pl-PL');
+        stageEl.textContent = 'Preprodukcja';
+        simMessage.textContent = 'Wybierz gatunek, aby rozpocząć produkcję.';
+        simActions.innerHTML = `
+            <button onclick="startProduction('thriller')">Thriller (1 mln)</button>
+            <button onclick="startProduction('komedia')">Komedia (0.8 mln)</button>
+            <button onclick="startProduction('dramat')">Dramat (1.2 mln)</button>
+        `;
+    }
+
+    // --- QUIZ (przykładowe pytania) ---
+    const quizData = [
+        { q: 'Który film zdobył Złote Lwy na 51. FPFF w Gdyni?', a: ['Przez ścianę', 'Lalka', 'Odyseja'], correct: 0 },
+        { q: 'Ile wynosi alokacja PISF na produkcję filmową w 2026 r.?', a: ['100 mln zł', '173,45 mln zł', '50 mln zł'], correct: 1 },
+        { q: 'Która platforma podniosła ceny w maju 2026 r.?', a: ['Netflix', 'Disney+', 'HBO Max'], correct: 0 }
+    ];
+    let currentQuiz = 0;
+
+    function loadQuiz() {
+        const q = quizData[currentQuiz];
+        document.getElementById('quizQuestion').textContent = q.q;
+        const optsDiv = document.getElementById('quizOptions');
+        optsDiv.innerHTML = '';
+        q.a.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-option';
+            btn.textContent = opt;
+            btn.onclick = () => checkAnswer(i, q.correct);
+            optsDiv.appendChild(btn);
+        });
+        document.getElementById('quizFeedback').textContent = '';
+    }
+
+    function checkAnswer(selected, correct) {
+        if (selected === correct) {
+            document.getElementById('quizFeedback').textContent = '✅ Poprawnie!';
+        } else {
+            document.getElementById('quizFeedback').textContent = '❌ Błędna odpowiedź.';
+        }
+        playSfx();
+        currentQuiz = (currentQuiz + 1) % quizData.length;
+        setTimeout(loadQuiz, 1500);
+    }
+
+    // Inicjalizacja quizu po załadowaniu
+    document.addEventListener('DOMContentLoaded', () => {
+        loadQuiz();
+    });
+</script>
+</body>
+</html>
